@@ -4,8 +4,6 @@
 
 ### An Interactive Digital Celebration
 
-<br/>
-
 <img src="https://img.shields.io/badge/EXPERIENCE-INTERACTIVE-8B5CF6?style=for-the-badge"/>
 <img src="https://img.shields.io/badge/GRAPHICS-THREE.JS-000000?style=for-the-badge&logo=threedotjs"/>
 <img src="https://img.shields.io/badge/YEAR-2027-9333EA?style=for-the-badge"/>
