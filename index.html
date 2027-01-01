@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy New Year 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+#replay{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:10px 20px;border-radius:99px;border:1px solid #fff5;background:#ffffff14;color:#fff;font:600 15px system-ui;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<h1 class="sr">Happy New Year 2027</h1>
+<button id="replay">Replay fireworks</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// One particle system plays everything: fireworks, galaxy, greeting, background.
+window.Universe = (() => {
+  const stub = { play(done) { done(); }, skip() {}, burst() {} };
+  if (!window.THREE) return stub;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("sky"), antialias: false }); }
+  catch { return stub; }
+  const small = innerWidth < 700, N = small ? 5000 : 9000, BURSTS = 10;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 1, 1000);
+  cam.position.z = 100;
+  const R = Math.random;
+  const material = (size) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+    uniforms: { size: { value: size * Math.min(devicePixelRatio, 2) }, alpha: { value: 1 } },
+    vertexShader: "uniform float size;varying vec3 c;void main(){c=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=size*100./-p.z;gl_Position=projectionMatrix*p;}",
+    fragmentShader: "uniform float alpha;varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float g=max(0.,1.-d);gl_FragColor=vec4(c*(g*g+step(d,.3)),g*alpha);}"
+  });
+  function cloud(n, size) {
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const points = new THREE.Points(g, material(size));
+    points.frustumCulled = false;
+    scene.add(points);
+    return { g, pos, col, points };
+  }
+  const stars = cloud(1200, 2.4), fx = cloud(N, small ? 3.2 : 3.6);
+  for (let i = 0; i < 1200; i++) {
+    stars.pos.set([(R() - .5) * 500, (R() - .5) * 320, -R() * 150], i * 3);
+    const b = .25 + R() * .6; stars.col.set([b, b, b + .15], i * 3);
+  }
+  const palette = ["#ff3d81", "#ffc857", "#38bdf8", "#8b5cf6", "#4ade80", "#ff7a30"].map(c => new THREE.Color(c));
+  const galaxyColors = [palette[2], palette[3], palette[1]];
+  const parts = Array.from({ length: N }, (_, i) => {
+    const a = R() * Math.PI * 2, z = R() * 2 - 1, s = Math.sqrt(1 - z * z), v = .75 + R() * .25;
+    const r = 8 + Math.pow(R(), .7) * 85;
+    return { burst: i % BURSTS, dx: Math.cos(a) * s * v, dy: Math.sin(a) * s * v, dz: z * v,
+      r, angle: (i % 3) * 2.094 + r * .055 + (R() - .5) * .7, depth: (R() - .5) * 12,
+      rate: 2 + R() * 3, seed: R(), text: null };
+  });
+  let W = 100, H = 100, centers = [], t = 0, last = 0, done = null, playing = false;
+
+  function layout() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight, false);
+    cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+    H = 115; W = H * cam.aspect;
+    centers = Array.from({ length: BURSTS }, (_, k) =>
+      [((k * .618 + .15) % 1 - .5) * W * .7, ((k * .377) % 1) * H * .4 - H * .08]);
+    // Sample the greeting from an offscreen canvas.
+    const c = document.createElement("canvas"), tall = cam.aspect < 1;
+    c.width = 900; c.height = tall ? 700 : 420;
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    const lines = tall ? ["HAPPY", "NEW YEAR", "2027"] : ["HAPPY NEW YEAR", "2027"];
+    lines.forEach((line, i) => {
+      const size = line === "2027" ? 220 : tall ? 160 : 100;
+      x.font = `800 ${size}px Unbounded, Arial Black, sans-serif`;
+      x.fillText(line, 450, c.height * (i + .5) / lines.length, 880);
+    });
+    const px = x.getImageData(0, 0, c.width, c.height).data, hits = [];
+    for (let j = 0; j < c.height; j += 3) for (let i = 0; i < c.width; i += 3)
+      if (px[(j * c.width + i) * 4 + 3] > 128) hits.push([i, j]);
+    const scale = W * .94 / c.width;
+    parts.forEach((p, i) => {
+      const h = hits[Math.floor(i * hits.length / N)];
+      p.text = [(h[0] - c.width / 2) * scale, (c.height / 2 - h[1]) * scale];
+    });
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000 || 0, .05); last = now; t += dt;
+    stars.points.material.uniforms.alpha.value = playing ? Math.min(1, Math.max(0, (t - .8) / 2)) : 1;
+    stars.points.rotation.z += dt * .006;
+    for (let i = 0; i < N; i++) {
+      const p = parts[i], j = i * 3;
+      let x, y, z, color = galaxyColors[i % 3], light = .55, snap = p.rate * .5;
+      const a = p.angle + t * (.05 + 2 / (p.r + 20));
+      x = Math.cos(a) * p.r; y = Math.sin(a) * p.r * .45 + p.depth * .4; z = p.depth - 15;
+      if (playing && t < 8) {                       // fireworks
+        const age = t - (2.2 + p.burst * .5), [cx, cy] = centers[p.burst];
+        color = palette[(p.burst + (p.seed > .85 ? 1 : 0)) % 6];
+        snap = 60;
+        if (age < 0) {                              // rocket and its trail
+          const up = Math.max(0, 1 + age / .9), trail = p.seed * 14;
+          x = cx + p.dx * .5; y = -H / 2 + (cy + H / 2) * (1 - (1 - up) ** 2) - trail; z = 0;
+          light = up > 0 && p.seed < .12 ? 1 - p.seed * 6 : 0;
+        } else {                                    // explosion with gravity
+          const spread = (1 - Math.exp(-3.2 * age)) * Math.min(W, H) * .27;
+          x = cx + p.dx * spread; y = cy + p.dy * spread - age * age * 1.6; z = p.dz * spread;
+          light = Math.max(.25, 1.3 - age * .35) * (.8 + .2 * Math.sin(t * 20 + i));
+        }
+      } else if (playing && t >= 10) {  // greeting
+        x = p.text[0]; y = p.text[1]; z = 0; snap = p.rate * 1.4;
+        color = y > 0 && p.seed > .4 ? palette[1] : palette[[1, 2, 3][i % 3]];
+        light = (small ? .55 : .7) + .15 * Math.sin(t * 4 + i);
+      } else if (!playing) light = .35;
+      const m = 1 - Math.exp(-snap * dt);
+      fx.pos[j] += (x - fx.pos[j]) * m; fx.pos[j + 1] += (y - fx.pos[j + 1]) * m; fx.pos[j + 2] += (z - fx.pos[j + 2]) * m;
+      fx.col[j] += (color.r * light - fx.col[j]) * .15;
+      fx.col[j + 1] += (color.g * light - fx.col[j + 1]) * .15;
+      fx.col[j + 2] += (color.b * light - fx.col[j + 2]) * .15;
+    }
+    for (const c of [stars, fx]) { c.g.attributes.position.needsUpdate = true; c.g.attributes.color.needsUpdate = true; }
+    
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  }
+  function finish() { if (!playing) return; playing = false; done && done(); }
+
+  layout(); addEventListener("resize", layout); requestAnimationFrame(frame);
+  return {
+    play(cb) { done = cb; t = 0; fx.col.fill(0); playing = true;
+      document.fonts.load("800 100px Unbounded").then(layout, () => {}); },
+    skip: finish,
+    burst() {                                       // slide-change spark
+      const x = (R() - .5) * W * .6, y = (R() - .5) * H * .5, c = palette[Math.floor(R() * 6)];
+      for (let i = 0; i < N; i += 7) { fx.pos.set([x, y, 0], i * 3); fx.col.set([c.r, c.g, c.b], i * 3); }
+    }
+  };
+})();
+
+const play = () => Universe.play(() => {});
+document.getElementById("replay").onclick = play;
+play();
+</script>
+</body>
+</html>
