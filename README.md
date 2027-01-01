@@ -8,11 +8,7 @@
 <img src="https://img.shields.io/badge/GRAPHICS-THREE.JS-000000?style=for-the-badge&logo=threedotjs"/>
 <img src="https://img.shields.io/badge/YEAR-2027-9333EA?style=for-the-badge"/>
 
-<br/><br/>
-
 **A universe of particles. A sky full of fireworks. A moment to remember.**
-
-<br/>
 
 <a href="https://varshali-a.github.io/Happy-New-Year-2027/">
 <img src="https://img.shields.io/badge/✦_EXPLORE_LIVE_EXPERIENCE-7C3AED?style=for-the-badge&labelColor=160B2E"/>
