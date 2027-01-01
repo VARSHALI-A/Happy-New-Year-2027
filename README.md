@@ -2,6 +2,8 @@
 
 # ✦ HAPPY NEW YEAR 2027 ✦
 
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:090014,50:3B0764,100:7C3AED&height=220&section=header&text=HAPPY%20NEW%20YEAR%202027&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=40&desc=A%20NEW%20UNIVERSE%20BEGINS&descAlignY=60&descSize=16"/>
 ### An Interactive Digital Celebration
 
 <br/>
@@ -202,7 +204,6 @@ A little imagination. A lot of code. An unforgettable experience.
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:090014,50:3B0764,100:7C3AED&height=220&section=header&text=HAPPY%20NEW%20YEAR%202027&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=40&desc=A%20NEW%20UNIVERSE%20BEGINS&descAlignY=60&descSize=16"/>
 
 <br/>
 
