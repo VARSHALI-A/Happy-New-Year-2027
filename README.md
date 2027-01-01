@@ -162,6 +162,7 @@ Exploring the intersection of creativity, technology and innovation.
 ## ✦ Project Philosophy
 
 <div>
+
 ### "Every particle tells a story. Every animation creates a moment."
 
 A little imagination. A lot of code. An unforgettable experience.
@@ -174,7 +175,7 @@ A little imagination. A lot of code. An unforgettable experience.
 
 ---
 
-<div align="center">
+<div >
 
 ### ✨ EVERY NEW BEGINNING DESERVES A LITTLE MAGIC ✨
 
