@@ -192,7 +192,7 @@ A little imagination. A lot of code. An unforgettable experience.
 
 **© 2027 VARSHALI | HAPPY NEW YEAR PROJECT**
 
-       # ✦ HAPPY NEW YEAR 2027 ✦
+          ✦ HAPPY NEW YEAR 2027 ✦
 
 
 
