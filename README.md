@@ -70,3 +70,49 @@ An immersive New Year experience that transforms a simple browser into a cosmic 
 git clone https://github.com/VARSHALI-A/Happy-New-Year-2027.git
 
 cd Happy-New-Year-2027
+
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=venom&color=0:000000,50:003B27,100:00FF88&height=250&section=header&text=2027.exe&fontSize=75&fontColor=00FF88&animation=fadeIn&stroke=00FF88&strokeWidth=1"/>
+
+<br/>
+
+<h3> SYSTEM REBOOTED // YEAR 2027 </h3>
+
+<p>
+<code>INITIALIZING NEW BEGINNINGS...</code>
+</p>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=16&duration=2500&pause=800&color=00FF88&center=true&vCenter=true&width=500&lines=New+Year%2C+New+Possibilities.;A+Universe+Built+With+Code.;Welcome+To+2027." />
+
+<br/><br/>
+
+<a href="https://varshali-a.github.io/Happy-New-Year-2027/">
+<img src="https://img.shields.io/badge/%3E_ LAUNCH EXPERIENCE-00FF88?style=for-the-badge&logoColor=black"/>
+</a>
+
+</div>
+
+---
+
+<h2>01 // THE PROJECT</h2>
+
+A digital celebration engineered with creativity.
+
+A browser-based New Year experience combining 3D graphics, motion and interactive visual effects.
+
+<h2>02 // SYSTEM FEATURES</h2>
+
+```yaml
+PROJECT:
+  name: Happy New Year 2027
+  type: Interactive Web Experience
+  graphics: Three.js
+
+FEATURES:
+  - 3D Particle Effects
+  - Fireworks Animation
+  - Dynamic Visuals
+  - Cinematic Transitions
+  - Digital Celebration
